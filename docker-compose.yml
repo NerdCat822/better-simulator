@@ -1,0 +1,17 @@
+# Better Simulator — 정적 번들을 nginx 컨테이너로 띄운다.
+#
+#   docker compose up -d --build     빌드하고 띄우기 → http://localhost:8080
+#   docker compose logs -f           접속 기록 보기
+#   docker compose down              내리기
+#
+# 포트를 바꾸려면:            PORT=9000 docker compose up -d --build
+# 다른 기기에서도 열려면:      BIND=0.0.0.0 docker compose up -d --build
+# (기본은 이 컴퓨터에서만 열리도록 127.0.0.1에 묶는다)
+services:
+  web:
+    build:
+      context: .
+    image: better-simulator:local
+    container_name: better-simulator
+    ports:
+      - "${BIND:-127.0.0.1}:${PORT:-8080}:80"

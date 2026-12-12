@@ -30,6 +30,25 @@ Web Worker와 ES 모듈을 쓰기 때문에 `dist/index.html`을 파일로 직�
 
 WebGL을 쓸 수 없는 환경에서는 3D 탭 대신 안내 문구가 나오고, 나머지 탭(웨이퍼·수익·2D 실험실)은 그대로 쓸 수 있습니다.
 
+### Docker로 띄우기
+
+Node.js를 설치하지 않고 Docker만으로 띄울 수 있습니다.
+
+```bash
+docker compose up -d --build     # 빌드하고 띄우기 → http://localhost:8080
+docker compose logs -f           # 접속 기록 보기
+docker compose down              # 내리기
+```
+
+이미지는 두 단계로 만듭니다. Node 22 단계에서 타입 검사와 번들을 마치고, 결과물(`dist/`)만 nginx 이미지로 옮깁니다. 계산은 모두 브라우저에서 하므로 컨테이너는 정적 파일만 내보냅니다.
+
+| 환경 변수 | 기본값 | 뜻 |
+| --- | --- | --- |
+| `PORT` | `8080` | 호스트에서 여는 포트. 예: `PORT=9000 docker compose up -d --build` |
+| `BIND` | `127.0.0.1` | 묶는 주소. 기본은 이 컴퓨터에서만 열립니다. 같은 네트워크의 다른 기기에서도 열려면 `BIND=0.0.0.0` |
+
+코드를 고친 뒤에는 `docker compose up -d --build`를 다시 실행하면 새 번들로 바뀝니다. 컨테이너에는 재시작 정책을 걸지 않았으므로, Docker나 컴퓨터를 다시 켠 뒤에는 `docker compose up -d`로 다시 띄워야 합니다.
+
 ## 쓰는 법
 
 1. 위쪽 표제란에 **후보지 주소**(예: `성수동 연무장길`), **창업 예산**(만원), **전용 면적**(평)을 넣습니다. 주소는 글자를 보고 샘플 상권 30곳 중 가장 가까운 곳에 연결됩니다.
@@ -146,6 +165,9 @@ src/
 tests/
   engine.test.ts        엔진 테스트
   calibrate.report.ts   보정 리포트
+Dockerfile              2단계 빌드 (Node 22로 번들 → nginx로 서빙)
+docker-compose.yml      컨테이너 실행 설정
+docker/nginx.conf       정적 서버 설정 (압축·캐시·상태 확인)
 ```
 
 ## 테스트와 스크립트
